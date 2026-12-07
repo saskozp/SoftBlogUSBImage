@@ -1,0 +1,12 @@
+* text=auto
+*.cpp text eol=lf
+*.hpp text eol=lf
+*.c text eol=lf
+*.h text eol=lf
+*.md text eol=lf
+*.ini text eol=lf
+*.py text eol=lf
+*.cmd text eol=crlf
+*.ico binary
+*.png binary
+third_party/** text eol=lf

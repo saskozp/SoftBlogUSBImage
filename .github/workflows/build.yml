@@ -1,0 +1,41 @@
+name: Windows portable builds
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build-test:
+    runs-on: windows-2022
+    strategy:
+      fail-fast: false
+      matrix:
+        architecture: [x64, x86]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Build native application
+        shell: cmd
+        run: scripts\build.cmd ${{ matrix.architecture }}
+      - name: Generated-image integration tests
+        run: python tests/test_integration.py --arch ${{ matrix.architecture }}
+      - name: Cancellation, resume and rescue tests
+        shell: cmd
+        run: scripts\test_core.cmd ${{ matrix.architecture }}
+      - name: Render UI with a synthetic device
+        shell: cmd
+        run: build\${{ matrix.architecture }}\SoftBlogUSBImage.exe --ui-selftest build\ui-${{ matrix.architecture }}
+      - name: Package portable build and sources
+        run: python scripts/package.py --arch ${{ matrix.architecture }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SoftBlogUSBImage-${{ matrix.architecture }}
+          path: |
+            dist/*.zip
+            dist/SHA256SUMS.txt
+            build/test-results-${{ matrix.architecture }}.json
+            build/core-${{ matrix.architecture }}/core-results.txt
+            build/ui-${{ matrix.architecture }}/ui-results.txt

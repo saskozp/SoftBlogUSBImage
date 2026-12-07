@@ -1,0 +1,61 @@
+SoftBlog USB Image 1.0.1
+
+RUN
+
+Extract the entire portable ZIP and run SoftBlogUSBImage.exe. Keep locales/ next to it. No installation, runtime download or network connection is required. Use Administrator mode for raw device operations. Image inspection, checksum verification and ISO creation can run without elevation.
+
+BACK UP
+
+Select the USB device and check its model, capacity and serial number. Choose the entire physical device or one partition, then a destination image on a different physical disk. Select the matching filename extension:
+
+- IMG / IMA / RAW / BIN: all source sectors without a proprietary header.
+- IMG.GZ: full image with GZIP compression.
+- IMG.ZST: full image with Zstandard compression.
+- SBU compact: allocated filesystem clusters, metadata and disk gaps.
+- SBU full: all sectors, per-block checksums and optional compression.
+
+Keep the checksum sidecar with the image. Unfinished output ends in .partial. Renaming IMG to ISO does not create an optical-disc image.
+
+COMPACT IMAGES
+
+FAT16/FAT32, exFAT and supported NTFS allocation maps are used. Free filesystem clusters are omitted and decode to zeros. Compact images cannot recover previously deleted files. Unsupported, unknown or suspect filesystem layouts fall back to full copying. See the .layout.txt report. Disk gaps are retained in full.
+
+RESTORE
+
+Select Restore image, the destination USB device and the image file. The file must be on another physical disk. Select a destination partition only for a partition image; a whole disk's MBR/GPT image cannot be restored inside a partition. Read the separate device confirmation and type ERASE.
+
+The program validates the image, device identity and capacity before writing and locks all destination volumes. A failed lock aborts without a forced-write fallback. Close Explorer and programs using the device and retry. Read-back verification is enabled by default.
+
+Larger destinations keep extra space unallocated; GPT backup structures are relocated to the new disk end. Partitions are not expanded. Smaller destinations are refused. Cancellation can leave the destination unusable until you restore it again; cancellation does not recover its old data.
+
+CLONE
+
+Select separate source and destination USB devices. No temporary image file is required. Full cloning copies all source sectors; allocated-block cloning writes free filesystem clusters as zeros. The entire source device must fit the destination. ERASE confirmation is mandatory. A full clone retains Ventoy's main and boot partitions without modifying Ventoy components. Actual BIOS/UEFI booting must be tested separately.
+
+VERIFY / EXPLORE
+
+Verification works without a connected USB device. It checks image structure, compressed streams, SBU block hashes and a saved checksum sidecar when present. Without a trusted original checksum, structural validation of a RAW image cannot establish a match to the original source.
+
+Enable Compare image data with USB for a byte comparison. A mismatch reports the first differing byte offset. Explore image shows its format and partitions. FAT16, FAT32 and ISO 9660/Joliet files can be browsed and extracted. Double-click folders or use Extract file to enter them; select a file and Extract file to save it. Existing destination files are not overwritten. NTFS, exFAT, EXT and UDF file extraction is not implemented.
+
+ISO CREATION
+
+Choose ISO in Create image, then open ISO options. Choose a folder or several files, a volume label and ISO 9660, Joliet and/or UDF. Joliet/UDF support Cyrillic names; UDF is preferable for large files. A single selected folder contributes its contents to the ISO root. Save the output outside that folder.
+
+An optional compatible BIOS El Torito image can be supplied manually. Automatic UEFI boot catalogues and hybrid USB ISO generation are not implemented. An ISO created from files is not an exact backup of a bootable USB. Writing arbitrary ISO sectors does not guarantee USB bootability, and this program does not build a USB boot device by extracting ISO contents.
+
+DAMAGED MEDIA
+
+Enable damaged-media reading, choose the buffer and retry count in Settings. Failed blocks are retried by logical sector. Unreadable sectors are zero-filled and listed in .bad.csv. Such a backup is explicitly incomplete. Keep the map with the image. Two-pass rescue is available for RAW/IMG: copy readable blocks first, retry problem areas afterwards. The source filesystem is never repaired or formatted.
+
+RESUME
+
+Resume is available only for full RAW/IMG backups without rescue mode. Keep the .partial and .resume files. Select the same source, scope and final output filename, then enable Resume. Device identity, source size and already-saved prefix data are checked again. Changed source data or a damaged prefix is refused. After a crash, copying restarts from the last durable checkpoint. Compressed, SBU and rescue backups must restart.
+
+SETTINGS / LOGS
+
+Language and theme change immediately. Progress runs on a worker thread and supports pause and cancellation. The window scrolls vertically on smaller displays. Settings are saved next to the executable when writable, otherwise under the Windows user profile. The local operation log can be viewed, exported to TXT or cleared. Nothing is sent to the Internet automatically.
+
+TEST STATUS
+
+Read TEST_RESULTS.md and LIMITATIONS.md for actual validation coverage. Windows 7/8/8.1/11 and BIOS/UEFI boot configurations are not certified without testing on those systems.

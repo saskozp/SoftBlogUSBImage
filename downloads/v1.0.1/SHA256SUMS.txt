@@ -1,0 +1,3 @@
+90a09601dda1db8bd84506ee73adb7bff2ec07ab48a89a0eb48868c5997ab8a3  SoftBlogUSBImage-1.0.1-x64-portable.zip
+dd2c13a1f4a3f2467875b6200681c9376c0d4fcb20d83bfb54a3a076a71bfbd3  SoftBlogUSBImage-1.0.1-x86-portable.zip
+e77267b63f9f2ac4ae5caaf2e80fd7d17ae41625e04c9890012ebc6dcbae16dc  SoftBlogUSBImage-1.0.1-source.zip
